@@ -1,49 +1,84 @@
 ---
-import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
-import Header from '../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import BaseHead from "../components/BaseHead.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { getCollection } from "astro:content";
+
+const posts = (await getCollection("blog"))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 6);
+
+const categories = [
+  {
+    title: "Microsoft 365",
+    href: "/microsoft-365/",
+    text: "Architecture, migration, governance, collaboration, and operational readiness for Microsoft 365 environments.",
+  },
+  {
+    title: "Security",
+    href: "/security/",
+    text: "Security posture, Entra ID, Defender XDR, Microsoft Purview, Conditional Access, DLP, and SOC readiness.",
+  },
+  {
+    title: "Adoption",
+    href: "/adoption/",
+    text: "User adoption, champions, change management, communication, training, and support enablement.",
+  },
+];
 ---
 
 <!doctype html>
 <html lang="en">
-	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-	</head>
-	<body>
-		<Header />
-		<main>
-			<h1>🧑‍🚀 Hello, Astronaut!</h1>
-			<p>
-				Welcome to the official <a href="https://astro.build/">Astro</a> blog starter template. This template
-				serves as a lightweight, minimally-styled starting point for anyone looking to build a personal
-				website, blog, or portfolio with Astro.
-			</p>
-			<p>
-				This template comes with a few integrations already configured in your
-				<code>astro.config.mjs</code> file. You can customize your setup with
-				<a href="https://astro.build/integrations">Astro Integrations</a> to add tools like Tailwind,
-				React, or Vue to your project.
-			</p>
-			<p>Here are a few ideas on how to get started with the template:</p>
-			<ul>
-				<li>Edit this page in <code>src/pages/index.astro</code></li>
-				<li>Edit the site header items in <code>src/components/Header.astro</code></li>
-				<li>Add your name to the footer in <code>src/components/Footer.astro</code></li>
-				<li>Check out the included blog posts in <code>src/content/blog/</code></li>
-				<li>Customize the blog post page layout in <code>src/layouts/BlogPost.astro</code></li>
-			</ul>
-			<p>
-				Have fun! If you get stuck, remember to
-				<a href="https://docs.astro.build/">read the docs</a>
-				or <a href="https://astro.build/chat">join us on Discord</a> to ask questions.
-			</p>
-			<p>
-				Looking for a blog template with a bit more personality? Check out
-				<a href="https://github.com/Charca/astro-blog-template">astro-blog-template</a>
-				by <a href="https://twitter.com/Charca">Maxi Ferreira</a>.
-			</p>
-		</main>
-		<Footer />
-	</body>
+  <head>
+    <BaseHead
+      title="Fluxmind Insights | Microsoft 365, Security & Adoption"
+      description="Practical Microsoft 365, security, compliance, and adoption insights from Fluxmind."
+    />
+  </head>
+  <body>
+    <Header />
+    <main>
+      <section class="hero-section">
+        <p class="eyebrow">Fluxmind Blog</p>
+        <h1>Microsoft Cloud Insights for Secure, Governed, and Adopted Workplaces</h1>
+        <p class="lead">
+          Practical guidance for organizations using Microsoft 365, Entra ID, Defender, Purview, Intune, Teams, and Azure to improve security, governance, adoption, and operational maturity.
+        </p>
+        <div class="hero-actions">
+          <a class="button primary" href="/microsoft-365/">Explore Microsoft 365</a>
+          <a class="button secondary" href="/security/">Security Insights</a>
+        </div>
+      </section>
+
+      <section class="category-grid" aria-label="Insight categories">
+        {categories.map((category) => (
+          <a class="category-card" href={category.href}>
+            <span>{category.title}</span>
+            <p>{category.text}</p>
+          </a>
+        ))}
+      </section>
+
+      <section class="content-section">
+        <div class="section-title">
+          <p class="eyebrow">Latest Articles</p>
+          <h2>Recent Fluxmind Insights</h2>
+        </div>
+        <div class="post-grid">
+          {posts.map((post) => {
+            const slug = post.id.replace(/\.mdx?$/, "");
+            return (
+              <article class="post-card">
+                <span class="category-pill">{post.data.category}</span>
+                <h3><a href={`/blog/${slug}/`}>{post.data.title}</a></h3>
+                <p>{post.data.description}</p>
+                <small>{post.data.pubDate.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</small>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+    </main>
+    <Footer />
+  </body>
 </html>
